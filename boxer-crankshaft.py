@@ -115,15 +115,7 @@ def make_crankshaft() -> Chunk:
     return c
 
 
-def make_engine_block() -> Chunk:
-    eng = Chunk("engine_block")
-    # t1 = eng.add(technic.TechnicBeam3X3T_Shaped, col.Red)
-    # eng.mount(make_crankshaft(), at=t1, technic=(0, 0, 1))
-    eng.mount(make_crankshaft())
-    return eng
-
-
 if __name__ == "__main__":
     root = Chunk("boxer.ldr")
-    root.mount(make_engine_block())
-    root.save("boxer.ldr")
+    root.mount(make_crankshaft())
+    root.save("test.mpd")
