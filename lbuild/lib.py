@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from pathlib import Path
-from ldraw import Identity, Matrix, Model, Piece, Vector, XAxis, YAxis, ZAxis
+
+from ldraw import Identity, Matrix, Piece, Vector, XAxis, YAxis, ZAxis
+from ldraw.library.colours import Colour
 
 STUD = 20  # 1 Technic stud / pinhole pitch in LDU
 PLATE = 8  # 1 plate height in LDU (-Y is up)
@@ -43,7 +45,7 @@ def _submodel_name(name: str) -> str:
     return name if name.endswith(".ldr") else f"{name}.ldr"
 
 
-def _piece_line(part: str, colour: int | str, frame: "Frame") -> str:
+def _piece_line(part: str, colour:  int | Colour, frame: Frame) -> str:
     piece = Piece.place(
         part,
         colour=colour,
@@ -65,13 +67,13 @@ class Frame:
         *,
         grid: Vec3 = (0, 0, 0),
         technic: Vec3 = (0, 0, 0),
-    ) -> "Frame":
+    ) -> Frame:
         delta = _resolve_ldu(ldu=ldu, grid=grid, technic=technic)
         world_pos = self.pos + (self.rot * Vector(*delta))
         world_rot = self.rot * euler(*rot)
         return Frame(world_pos, world_rot)
 
-    def compose(self, local: "Frame") -> "Frame":
+    def compose(self, local: Frame) -> Frame:
         return Frame(
             pos=self.pos + (self.rot * local.pos),
             rot=self.rot * local.rot,
@@ -81,13 +83,13 @@ class Frame:
 @dataclass(frozen=True)
 class _PartEntry:
     part: str
-    colour: int | str
+    colour: int | Colour
     frame: Frame
 
 
 @dataclass(frozen=True)
 class _MountEntry:
-    child: "Chunk"
+    child: Chunk
     frame: Frame
 
 
@@ -101,14 +103,14 @@ type _Entry = _PartEntry | _MountEntry | _StepEntry
 
 class Chunk:
     def __init__(self, name: str, origin: Frame | None = None):
-        self.name = name
-        self.origin = origin or Frame()
+        self.name: str = name
+        self.origin: Frame = origin or Frame()
         self.entries: list[_Entry] = []
 
     def add(
         self,
         part: str,
-        colour: int | str,
+        colour: int | Colour,
         at: Frame | None = None,
         *,
         ldu: Vec3 = (0, 0, 0),
@@ -116,15 +118,13 @@ class Chunk:
         technic: Vec3 = (0, 0, 0),
         rot: Vec3 = (0, 0, 0),
     ) -> Frame:
-        frame = (at or self.origin).offset(
-            ldu=ldu, grid=grid, technic=technic, rot=rot
-        )
+        frame = (at or self.origin).offset(ldu=ldu, grid=grid, technic=technic, rot=rot)
         self.entries.append(_PartEntry(part, colour, frame))
         return frame
 
     def mount(
         self,
-        child: "Chunk",
+        child: Chunk,
         at: Frame | None = None,
         *,
         ldu: Vec3 = (0, 0, 0),
@@ -132,9 +132,7 @@ class Chunk:
         technic: Vec3 = (0, 0, 0),
         rot: Vec3 = (0, 0, 0),
     ) -> Frame:
-        base = (at or self.origin).offset(
-            ldu=ldu, grid=grid, technic=technic, rot=rot
-        )
+        base = (at or self.origin).offset(ldu=ldu, grid=grid, technic=technic, rot=rot)
         self.entries.append(_MountEntry(child, base))
         return base
 
@@ -150,9 +148,7 @@ class Chunk:
                 case _PartEntry(part, colour, frame):
                     lines.append(_piece_line(part, colour, base.compose(frame)))
                 case _MountEntry(child, mount_frame):
-                    lines.extend(
-                        child._flatten_lines(base.compose(mount_frame))
-                    )
+                    lines.extend(child._flatten_lines(base.compose(mount_frame)))
                 case _StepEntry():
                     if lines and lines[-1] != "0 STEP":
                         lines.append("0 STEP")
@@ -166,9 +162,7 @@ class Chunk:
                 case _PartEntry(part, colour, frame):
                     lines.append(_piece_line(part, colour, frame))
                 case _MountEntry(child, frame):
-                    lines.append(
-                        _piece_line(_submodel_name(child.name), 16, frame)
-                    )
+                    lines.append(_piece_line(_submodel_name(child.name), 16, frame))
                 case _StepEntry():
                     lines.append("0 STEP")
         return lines
@@ -208,4 +202,3 @@ class Chunk:
         header = [f"0 Name: {_submodel_name(self.name)}"]
         body = self._flatten_lines(Frame())
         target.write_text("\n".join(header + body) + "\n", encoding="utf-8")
-
