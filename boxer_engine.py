@@ -5,104 +5,79 @@ from lbuild.lib import Chunk, Frame
 from boxer_crankshaft import make_crankshaft
 
 
-def make_engine() -> Chunk:
-    p = Chunk("engine")
-    cs = p.mount(make_crankshaft())
+def make_cross_beam() -> Chunk:
+    p = Chunk("cross-strut")
 
-    t1 = p.add(
-        technic.TechnicBeam3X3T_Shaped,
-        col.Red,
-        at=cs,
-        rot=(0, 0, 90),
-        technic=(0.5, 0, 0),
-    )
-    p1 = p.add(
-        technic.TechnicPinLongWithFrictionType2,
-        col.Blue,
-        at=t1,
-        rot=(0, 0, 90),
-        technic=(1, 0, 2),
-    )
-    p2 = p.add(
-        technic.TechnicPinLongWithFrictionType2,
-        col.Blue,
-        at=t1,
-        rot=(0, 0, 90),
-        technic=(-1, 0, 2),
-    )
-
-    mid_support = p.add(
+    vertical = p.add(
         technic.TechnicCrossBlock1X3_Axle_Pin_Axle_,
         col.Black,
         rot=(0, 90, 0),
         technic=(5, 0, 0),
     )
-    cross_support1 = p.add(
-        technic.TechnicAxle3,
-        col.Light_Grey,
-        rot=(0, 0, 0),
-        at=mid_support,
-        technic=(0, 1, 0),
-    )
-    c1 = p.add(
-        "42135",
-        col.Yellow,
-        rot=(0, 90, 0),
-        at=cross_support1,
-        technic=(-1, 0, 0),
-    )
+
+    cross = [
+        p.add(
+            technic.TechnicAxle3,
+            col.Light_Grey,
+            rot=(0, 0, 0),
+            at=vertical,
+            technic=(0, y, 0),
+        )
+        for y in [1, -1]
+    ]
+
+    for x, y, r, c in [(-1, 0, 90, 0), (1, 0, -90, 0), (-1, 0, 90, 1), (1, 0, -90, 1)]:
+        p.add(
+            "42135",
+            col.Yellow,
+            rot=(0, r, 0),
+            at=cross[c],
+            technic=(x, y, 0),
+        )
+
+    return p
 
 
-    cross_support2 = p.add(
-        technic.TechnicAxle3,
-        col.Light_Grey,
-        rot=(0, 0, 0),
-        at=mid_support,
-        technic=(0, -1, 0),
+def make_engine() -> Chunk:
+    p = Chunk("engine")
+
+    cross_beam = [p.mount(make_cross_beam(), technic=(x, 0, 0)) for x in [0, 4.5, 9]]
+
+    axial_beam = [
+        p.add(
+            technic.TechnicAxle12,
+            col.Light_Grey,
+            rot=(0, 0, 0),
+            at=cross_beam[2],
+            technic=(1, y, z),
+        )
+        for y, z in [(1, 2), (1, -2), (-1, 2), (-1, -2)]
+    ]
+
+    cs = p.mount(
+        make_crankshaft(),
+        at=cross_beam[0],
+        technic=(4.5, 0, 0),
     )
 
+    ph_z = 3.25
+    for cb  in [0, 1]:
+        p.add(
+            technic.TechnicEngineCylinderHeadWithSideSlots,
+            col.Trans_Clear,
+            at=cross_beam[cb],
+            rot=(90, 90, 180),
+            technic=(6.5, 0, ph_z),
+        )
+    for cb  in [1, 2]:
+        p.add(
+            technic.TechnicEngineCylinderHeadWithSideSlots,
+            col.Trans_Clear,
+            at=cross_beam[cb],
+            rot=(90, 90, 0),
+            technic=(3.5, 0, -ph_z),
+        )
 
-
-    # b1 = p.add(
-    #     technic.TechnicAxle11,
-    #     col.Black,
-    #     rot=(0, 0, 0),
-    #     technic=(4, -1.5, -2.2),
-    # )
-    #
-    # b2 = p.add(
-    #     technic.TechnicAxle11,
-    #     col.Black,
-    #     rot=(0, 0, 0),
-    #     technic=(4, -1.5, 2.2),
-    # )
-
-    h1 = p.add(
-        technic.TechnicEngineCylinderHeadWithSideSlots,
-        col.Trans_Clear,
-        at=p1,
-        rot=(90, 90, 180),
-        # technic=(2, 0, 3.2),
-        technic=(-1.5, 1, 1.25),
-    )
-    h2 = p.add(
-        technic.TechnicEngineCylinderHeadWithSideSlots,
-        col.Trans_Clear,
-        rot=(90, 90, 0),
-        technic=(3.5, 0, -3.2),
-    )
-    h3 = p.add(
-        technic.TechnicEngineCylinderHeadWithSideSlots,
-        col.Trans_Clear,
-        rot=(90, 90, 180),
-        technic=(6.5, 0, 3.5),
-    )
-    h4 = p.add(
-        technic.TechnicEngineCylinderHeadWithSideSlots,
-        col.Trans_Clear,
-        rot=(90, 90, 0),
-        technic=(8, 0, -3.5),
-    )
 
     return p
 
