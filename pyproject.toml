@@ -21,3 +21,6 @@ venv = ".venv"
 extraPaths = [".", "lbuild"]
 reportImplicitStringConcatenation = false
 reportUnusedCallResult = false
+
+[project.scripts]
+number2name = "lbuild.number2name:main"
