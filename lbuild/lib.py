@@ -101,6 +101,9 @@ class _StepEntry:
 type _Entry = _PartEntry | _MountEntry | _StepEntry
 
 
+# TODO: Flag spaces in model names
+# TODO: Add case-insensitive duplicate name check
+
 class Chunk:
     def __init__(self, name: str, origin: Frame | None = None):
         self.name: str = name
