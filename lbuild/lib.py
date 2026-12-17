@@ -31,6 +31,96 @@ def _resolve_ldu(
     return (ldu[0] + dx + tx, ldu[1] + dy + ty, ldu[2] + dz + tz)
 
 
+from math import atan2, degrees, hypot
+# from ldraw import Identity, Vector, XAxis, YAxis, ZAxis
+
+
+def _axis_unit(axis: Axis) -> tuple[float, float, float]:
+    if axis is XAxis:
+        return (1.0, 0.0, 0.0)
+    if axis is YAxis:
+        return (0.0, 1.0, 0.0)
+    return (0.0, 0.0, 1.0)
+
+
+def _to_tuple(v: Vector) -> tuple[float, float, float]:
+    return (float(v.x), float(v.y), float(v.z))
+
+
+def _dot(
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _cross(
+    a: tuple[float, float, float],
+    b: tuple[float, float, float],
+) -> tuple[float, float, float]:
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def solve_two_point(
+    ref1: Frame,
+    ref2: Frame,
+    *,
+    piece_p1: Vec3 = (0, 0, 0),
+    piece_p2: Vec3,
+    ref1_p: Vec3 = (0, 0, 0),
+    ref2_p: Vec3 = (0, 0, 0),
+    axis: Axis = YAxis,
+    axis_in_ref1: bool = True,
+    pre_rot: Vec3 = (0, 0, 0),
+    unit: str = "technic",
+    eps: float = 1e-9,
+) -> Frame:
+    """Pin piece_p1 -> ref1(ref1_p) and minimize distance from piece_p2 -> ref2(ref2_p)."""
+    scale_fn = (
+        (lambda p: T(*p))
+        if unit == "technic"
+        else (lambda p: D(*p))
+        if unit == "grid"
+        else (lambda p: p)
+    )
+    p1 = Vector(*scale_fn(piece_p1))
+    p2 = Vector(*scale_fn(piece_p2))
+
+    # Bring each target point into the shared enclosing Chunk space.
+    q1 = ref1.pos + (ref1.rot * Vector(*scale_fn(ref1_p)))
+    q2 = ref2.pos + (ref2.rot * Vector(*scale_fn(ref2_p)))
+
+    base_rot = ref1.rot if axis_in_ref1 else Identity()
+    base_inv = base_rot.transpose()
+
+    r0 = rae(*pre_rot)
+    v = _to_tuple(base_inv * (r0 * (p2 - p1)))
+    w = _to_tuple(base_inv * (q2 - q1))
+    u = _axis_unit(axis)
+
+    a = _dot(v, w) - _dot(u, v) * _dot(u, w)
+    b = _dot(u, _cross(v, w))
+    theta = degrees(atan2(b, a)) if hypot(a, b) > eps else 0.0
+
+    v_vec = Vector(*v)
+    w_vec = Vector(*w)
+
+    def _err_sq(angle: float) -> float:
+        d = _to_tuple((_axis_rot(angle, axis) * v_vec) - w_vec)
+        return _dot(d, d)
+
+    best_theta = theta if _err_sq(theta) <= _err_sq(-theta) else -theta
+
+    rot = base_rot * _axis_rot(best_theta, axis) * base_inv * r0
+    pos = q1 - (rot * p1)
+    return Frame(pos, rot)
+
+
+
 def _axis_rot(angle: float, axis: Axis) -> Matrix:
     return Identity().rotate(angle, axis) if angle else Identity()
 
