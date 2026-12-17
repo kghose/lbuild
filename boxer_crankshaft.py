@@ -8,14 +8,14 @@ def make_piston() -> Chunk:
     rod = p.add(
         technic.TechnicEngineConnectingRod,
         col.Light_Grey,
-        rot=(0, 0, -90),
+#        rot=(0, 0, -90),
     )
     p.add(
         technic.TechnicEnginePistonRound,
         col.Yellow,
         at=rod,
         technic=(0, -2, 0),
-        rot=(0, 90, 0),
+#        rot=(0, 90, 0),
     )
     return p
 
@@ -39,6 +39,7 @@ def make_crankshaft() -> Chunk:
     c.mount(
         piston,
         at=c1,
+        rot=(-90, 0, 0),
         technic=(-0.5, 0, 0),
     )
     plate1 = c.add(
@@ -53,12 +54,13 @@ def make_crankshaft() -> Chunk:
         technic.TechnicEngineCrankshaftWithHoleAndBlocker,
         col.Yellow,
         at=plate1,
-        rot=(90, 0, -90),
+        rot=(0, 90, 90),
         technic=(0, 0.75, 0.5),
     )
     c.mount(
         piston,
         at=c2,
+        rot=(-90, 0, 0),
         technic=(-0.5, 0, 0),
     )
     spacer = c.add(
@@ -79,7 +81,7 @@ def make_crankshaft() -> Chunk:
     c.mount(
         piston,
         at=c3,
-        rot=(0, 0, 180),
+        rot=(90, 0, 0),
         technic=(-0.5, 0, 0),
     )
     plate2 = c.add(
@@ -94,13 +96,13 @@ def make_crankshaft() -> Chunk:
         technic.TechnicEngineCrankshaftWithHoleAndBlocker,
         col.Yellow,
         at=plate2,
-        rot=(90, 0, -90),
+        rot=(-90, 0, 90),
         technic=(0, 0.75, 0.5),
     )
     c.mount(
         piston,
         at=c4,
-        rot=(0, 0, 180),
+        rot=(90, 0, 0),
         technic=(-0.5, 0, 0),
     )
 
