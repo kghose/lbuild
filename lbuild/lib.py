@@ -8,6 +8,7 @@ STUD = 20  # 1 Technic stud / pinhole pitch in LDU
 PLATE = 8  # 1 plate height in LDU (-Y is up)
 
 type Vec3 = tuple[float, float, float]
+type Axis = type[XAxis | YAxis | ZAxis]
 
 
 def D(x: float = 0, y: float = 0, z: float = 0) -> Vec3:
@@ -30,22 +31,29 @@ def _resolve_ldu(
     return (ldu[0] + dx + tx, ldu[1] + dy + ty, ldu[2] + dz + tz)
 
 
-def euler(x: float = 0, y: float = 0, z: float = 0) -> Matrix:
-    m = Identity()
-    if x:
-        m = m.rotate(x, XAxis)
-    if y:
-        m = m.rotate(y, YAxis)
-    if z:
-        m = m.rotate(z, ZAxis)
-    return m
+def _axis_rot(angle: float, axis: Axis) -> Matrix:
+    return Identity().rotate(angle, axis) if angle else Identity()
+
+
+def rae(
+    roll: float = 0,
+    azimuth: float = 0,
+    elevation: float = 0,
+    *,
+    roll_axis: Axis = ZAxis,
+) -> Matrix:
+    """Roll around `roll_axis`, pitch by `elevation` (Z), then turn `azimuth` (Y)."""
+    r_roll = _axis_rot(roll, roll_axis)
+    r_el = _axis_rot(elevation, XAxis)
+    r_az = _axis_rot(azimuth, YAxis)
+    return r_az * r_el * r_roll
 
 
 def _submodel_name(name: str) -> str:
     return name if name.endswith(".ldr") else f"{name}.ldr"
 
 
-def _piece_line(part: str, colour:  int | Colour, frame: Frame) -> str:
+def _piece_line(part: str, colour: int | Colour, frame: Frame) -> str:
     piece = Piece.place(
         part,
         colour=colour,
@@ -70,7 +78,7 @@ class Frame:
     ) -> Frame:
         delta = _resolve_ldu(ldu=ldu, grid=grid, technic=technic)
         world_pos = self.pos + (self.rot * Vector(*delta))
-        world_rot = self.rot * euler(*rot)
+        world_rot = self.rot * rae(*rot)
         return Frame(world_pos, world_rot)
 
     def compose(self, local: Frame) -> Frame:
@@ -103,6 +111,7 @@ type _Entry = _PartEntry | _MountEntry | _StepEntry
 
 # TODO: Flag spaces in model names
 # TODO: Add case-insensitive duplicate name check
+
 
 class Chunk:
     def __init__(self, name: str, origin: Frame | None = None):
