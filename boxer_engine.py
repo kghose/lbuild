@@ -1,96 +1,178 @@
 import ldraw.library.colours as col
 from ldraw.library.parts import technic
 
-from boxer_crankshaft import make_crankshaft
 from lbuild.lib import Chunk
 
 
-def make_cross_beam() -> Chunk:
-    p = Chunk("cross-strut")
+def make_piston() -> Chunk:
+    p = Chunk("piston")
+    rod = p.add(
+        technic.TechnicEngineConnectingRod,
+        col.Light_Grey,
+    )
+    p.add(
+        technic.TechnicEnginePistonRound,
+        col.Yellow,
+        at=rod,
+        technic=(0, -2, 0),
+    )
+    return p
 
-    vertical = p.add(
-        technic.TechnicCrossBlock1X3_Axle_Pin_Axle_,
-        col.Black,
-        rot=(0, 90, 0),
-        technic=(5, 0, 0),
+
+def make_crankshaft() -> Chunk:
+    c = Chunk("crankshaft")
+    piston = make_piston()
+
+    c1 = c.add(
+        technic.TechnicEngineCrankshaftWithHoleAndBlocker,
+        col.Yellow,
+    )
+    c.mount(
+        piston,
+        at=c1,
+        rot=(-90, 0, 0),
+        technic=(-0.5, 0, 0),
+    )
+    plate1 = c.add(
+        "41677",
+        col.Light_Grey,
+        at=c1,
+        rot=(90, 90, 0),
+        technic=(-0.5, 0, 0.75),
     )
 
-    cross = [
-        p.add(
-            technic.TechnicAxle3,
-            col.Light_Grey,
-            rot=(0, 0, 0),
-            at=vertical,
-            technic=(0, y, 0),
-        )
-        for y in [1, -1]
-    ]
+    c2 = c.add(
+        technic.TechnicEngineCrankshaftWithHoleAndBlocker,
+        col.Yellow,
+        at=plate1,
+        rot=(0, 90, 90),
+        technic=(0, 0.75, 0.5),
+    )
+    c.mount(
+        piston,
+        at=c2,
+        rot=(-90, 0, 0),
+        technic=(-0.5, 0, 0),
+    )
+    spacer = c.add(
+        technic.TechnicAxle2,
+        col.Red,
+        at=c2,
+        rot=(0, 90, 0),
+        technic=(0, 0, -1.5),
+    )
 
-    for x, y, r, c in [(-1, 0, 90, 0), (1, 0, -90, 0), (-1, 0, 90, 1), (1, 0, -90, 1)]:
+    c3 = c.add(
+        technic.TechnicEngineCrankshaftWithHoleAndBlocker,
+        col.Yellow,
+        at=spacer,
+        rot=(180, 90, 0),
+        technic=(1.5, 0, 0),
+    )
+    c.mount(
+        piston,
+        at=c3,
+        rot=(90, 0, 0),
+        technic=(-0.5, 0, 0),
+    )
+    plate2 = c.add(
+        "41677",
+        col.Light_Grey,
+        at=c3,
+        rot=(90, 90, 0),
+        technic=(-0.5, 0, 0.75),
+    )
+
+    c4 = c.add(
+        technic.TechnicEngineCrankshaftWithHoleAndBlocker,
+        col.Yellow,
+        at=plate2,
+        rot=(-90, 0, 90),
+        technic=(0, 0.75, 0.5),
+    )
+    c.mount(
+        piston,
+        at=c4,
+        rot=(90, 0, 0),
+        technic=(-0.5, 0, 0),
+    )
+
+    c.add(
+        technic.TechnicAxle3,
+        col.Red,
+        at=c4,
+        rot=(0, 90, 0),
+        technic=(0, 0, -2),
+    )
+
+    return c
+
+
+def make_engine_base() -> Chunk:
+    p = Chunk("engine_base")
+    for n in [0, 1, 2, 3]:
+        odd = n % 2
         p.add(
-            "42135",
-            col.Yellow,
-            rot=(0, r, 0),
-            at=cross[c],
-            technic=(x, y, 0),
+            # technic.TechnicCrossBlock3X2_Axle_TriplePin_,
+            technic.TechnicBeam2X4LiftarmBent90,
+            col.Dark_Grey,
+            rot=(0, 180 * odd, -90),
+            technic=(((-1) ** odd) * -2 + 2, -1, 2.25 * n - odd * 3.75 + 1.5),
         )
+        if odd:
+            p.add(
+                technic.TechnicBeam5X0_5,
+                col.Dark_Grey,
+                rot=(90, 90, 0),
+                technic=(2, 2, 2.25 * n - 1.5),
+            )
+
+    p.add(
+        technic.TechnicBeam3X3T_Shaped,
+        col.Dark_Grey,
+        rot=(90, -90, 0),
+        technic=(2, 0, -1.5),
+    )
+    p.add(
+        technic.TechnicBeam3X3T_Shaped,
+        col.Dark_Grey,
+        rot=(90, 90, 0),
+        technic=(2, 0, 7.5),
+    )
 
     return p
 
 
-def make_engine() -> Chunk:
+def make_cylinder_heads() -> Chunk:
+    p = Chunk("cylinder_heads")
+    for n in [0, 1, 2, 3]:
+        odd = n % 2
+        p.add(
+            technic.TechnicEngineCylinderHeadWithSideSlots,
+            col.Trans_Clear,
+            rot=(-90 + odd * 180, 0, 0),
+            technic=(((-1) ** odd) * -3.25 + 2, 0, 2.25 * n - odd * 0.75),
+        )
+    return p
+
+
+def make_boxer_engine() -> Chunk:
     p = Chunk("engine")
-
-    cross_beam = [p.mount(make_cross_beam(), technic=(x, 0, 0)) for x in [0, 4.5, 9]]
-
-    axial_beam = [
-        p.add(
-            technic.TechnicAxle12,
-            col.Light_Grey,
-            rot=(0, 0, 0),
-            at=cross_beam[2],
-            technic=(0, y, z),
-        )
-        for y in [1, -1]
-        for z in [2, -2]
-    ]
-
-    cs = p.mount(
+    base = p.mount(make_engine_base())
+    p.mount(
         make_crankshaft(),
-        at=cross_beam[0],
-        technic=(4.5, 0, 0),
+        at=base,
+        technic=(2, 0, 0),
     )
-    p.add(
-            technic.TechnicGear14ToothBevel,
-            col.Light_Grey,
-            at=cs,
-            rot=(0, 90, 0),
-            technic=(-0.5, 0, 0)
-            )
-
-    ph_z = 3.25
-    for cb  in [0, 1]:
-        p.add(
-            technic.TechnicEngineCylinderHeadWithSideSlots,
-            col.Trans_Clear,
-            at=cross_beam[cb],
-            rot=(-90, 90, 0),
-            technic=(6.5, 0, ph_z),
-        )
-    for cb  in [1, 2]:
-        p.add(
-            technic.TechnicEngineCylinderHeadWithSideSlots,
-            col.Trans_Clear,
-            at=cross_beam[cb],
-            rot=(90, 90, 0),
-            technic=(3.5, 0, -ph_z),
-        )
-
-
+    p.mount(
+        make_cylinder_heads(),
+        at=base,
+        technic=(0, 0, 0),
+    )
     return p
 
 
 if __name__ == "__main__":
     root = Chunk("boxer.ldr")
-    root.mount(make_engine())
+    root.mount(make_boxer_engine())
     root.save("test.mpd")
