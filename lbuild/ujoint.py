@@ -1,6 +1,7 @@
 """Construct a u-joint model."""
 
 import ldraw.library.colours as col
+from ldraw.colour import Colour
 from ldraw.library.parts import technic
 
 from lbuild.lib import Chunk
@@ -9,7 +10,7 @@ from lbuild.lib import Chunk
 def make_u_joint(
     rot: float = 0,
     bend: float = 0,
-    color: col.Colour = col.Light_Grey,
+    color: Colour = col.Light_Grey,
 ) -> Chunk:
     p = Chunk(f"ujoint_{rot}_{bend}")
     input = p.add(
