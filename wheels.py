@@ -21,15 +21,11 @@ def make_wheel() -> Chunk:
 
 def make_wheels() -> Chunk:
     p = Chunk("wheels")
-    for n in range(4):
-        odd = n % 2
-        front = n > 1
-        x = 34 if front else 0
-        z = -9 if odd else 9
+    for side in [-1, 1]:
         p.mount(
             make_wheel(),
-            rot=(0, 180 * odd, 0),
-            technic=(x, 0, z),
+            rot=(0, 90 + side * -90, 0),
+            technic=(0, 0, 9 * side),
         )
     return p
 
