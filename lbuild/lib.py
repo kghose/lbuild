@@ -1,8 +1,9 @@
 from dataclasses import dataclass, field
+from math import atan2, degrees, hypot
 from pathlib import Path
 
 from ldraw import Identity, Matrix, Piece, Vector, XAxis, YAxis, ZAxis
-from ldraw.library.colours import Colour
+from ldraw.colour import Colour
 
 STUD = 20  # 1 Technic stud / pinhole pitch in LDU
 PLATE = 8  # 1 plate height in LDU (-Y is up)
@@ -29,10 +30,6 @@ def _resolve_ldu(
     dx, dy, dz = D(*grid)
     tx, ty, tz = T(*technic)
     return (ldu[0] + dx + tx, ldu[1] + dy + ty, ldu[2] + dz + tz)
-
-
-from math import atan2, degrees, hypot
-# from ldraw import Identity, Vector, XAxis, YAxis, ZAxis
 
 
 def _axis_unit(axis: Axis) -> tuple[float, float, float]:
@@ -118,7 +115,6 @@ def solve_two_point(
     rot = base_rot * _axis_rot(best_theta, axis) * base_inv * r0
     pos = q1 - (rot * p1)
     return Frame(pos, rot)
-
 
 
 def _axis_rot(angle: float, axis: Axis) -> Matrix:
