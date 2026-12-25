@@ -2,11 +2,11 @@ import ldraw.library.colours as col
 from ldraw.library.parts import technic
 
 from boxer_crankshaft import make_crankshaft
-from lbuild.lib import Chunk
+from lbuild.lib import Assembly
 
 
-def make_engine_base() -> Chunk:
-    p = Chunk("engine_base")
+def make_engine_base() -> Assembly:
+    p = Assembly("engine_base")
     for n in [0, 1, 2, 3]:
         odd = n % 2
         p.add(
@@ -40,8 +40,8 @@ def make_engine_base() -> Chunk:
     return p
 
 
-def make_cylinder_heads() -> Chunk:
-    p = Chunk("cylinder_heads")
+def make_cylinder_heads() -> Assembly:
+    p = Assembly("cylinder_heads")
     for n in [0, 1, 2, 3]:
         odd = n % 2
         p.add(
@@ -53,8 +53,8 @@ def make_cylinder_heads() -> Chunk:
     return p
 
 
-def make_boxer_engine() -> Chunk:
-    p = Chunk("engine")
+def make_boxer_engine() -> Assembly:
+    p = Assembly("engine")
     base = p.mount(make_engine_base())
     p.mount(
         make_crankshaft(),
@@ -68,6 +68,6 @@ def make_boxer_engine() -> Chunk:
 
 
 if __name__ == "__main__":
-    root = Chunk("boxer.ldr")
+    root = Assembly("boxer.ldr")
     root.mount(make_boxer_engine())
     root.save("test.mpd")

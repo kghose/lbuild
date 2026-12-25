@@ -1,10 +1,10 @@
 import ldraw.library.colours as col
 from ldraw.library.parts import technic
-from lbuild.lib import Chunk, Frame
+from lbuild.lib import Assembly, Frame
 
 
-def make_piston() -> Chunk:
-    p = Chunk("piston")
+def make_piston() -> Assembly:
+    p = Assembly("piston")
     rod = p.add(
         technic.TechnicEngineConnectingRod,
         col.Light_Grey,
@@ -18,8 +18,8 @@ def make_piston() -> Chunk:
     return p
 
 
-def make_crankshaft() -> Chunk:
-    c = Chunk("crankshaft")
+def make_crankshaft() -> Assembly:
+    c = Assembly("crankshaft")
     piston = make_piston()
 
     c1 = c.add(
@@ -108,6 +108,6 @@ def make_crankshaft() -> Chunk:
 
 
 if __name__ == "__main__":
-    root = Chunk("boxer.ldr")
+    root = Assembly("boxer.ldr")
     root.mount(make_crankshaft())
     root.save("test.mpd")

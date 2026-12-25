@@ -4,15 +4,15 @@ import ldraw.library.colours as col
 from ldraw.colour import Colour
 from ldraw.library.parts import technic
 
-from lbuild.lib import Chunk
+from lbuild.lib import Assembly
 
 
 def make_u_joint(
     rot: float = 0,
     bend: float = 0,
     color: Colour = col.Light_Grey,
-) -> Chunk:
-    p = Chunk(f"ujoint_{rot}_{bend}")
+) -> Assembly:
+    p = Assembly(f"ujoint_{rot}_{bend}")
     input = p.add(
         technic.TechnicUniversalJoint3LEnd,
         color,
@@ -32,7 +32,7 @@ def make_u_joint(
 
 
 if __name__ == "__main__":
-    root = Chunk("test")
+    root = Assembly("test")
     root.mount(make_u_joint(0, 45))
     root.mount(make_u_joint(-45, 45), technic=(2, 0, 0))
     root.save("test.mpd")

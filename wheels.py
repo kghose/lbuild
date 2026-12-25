@@ -1,10 +1,10 @@
 import ldraw.library.colours as col
 
-from lbuild.lib import Chunk
+from lbuild.lib import Assembly
 
 
-def make_wheel() -> Chunk:
-    p = Chunk("wheel")
+def make_wheel() -> Assembly:
+    p = Assembly("wheel")
     wheel_hub = p.add(
         "56908",  # Wheel hub
         col.Light_Grey,
@@ -19,8 +19,8 @@ def make_wheel() -> Chunk:
     return p
 
 
-def make_wheels() -> Chunk:
-    p = Chunk("wheels")
+def make_wheels() -> Assembly:
+    p = Assembly("wheels")
     for side in [-1, 1]:
         p.mount(
             make_wheel(),
@@ -31,6 +31,6 @@ def make_wheels() -> Chunk:
 
 
 if __name__ == "__main__":
-    root = Chunk("test")
+    root = Assembly("test")
     root.mount(make_wheels())
     root.save("test.mpd")

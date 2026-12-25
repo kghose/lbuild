@@ -183,7 +183,7 @@ class _PartEntry:
 
 @dataclass(frozen=True)
 class _MountEntry:
-    child: Chunk
+    child: Assembly
     frame: Frame
 
 
@@ -199,7 +199,7 @@ type _Entry = _PartEntry | _MountEntry | _StepEntry
 # TODO: Add case-insensitive duplicate name check
 
 
-class Chunk:
+class Assembly:
     def __init__(self, name: str, origin: Frame | None = None):
         self.name: str = name
         self.origin: Frame = origin or Frame()
@@ -222,7 +222,7 @@ class Chunk:
 
     def mount(
         self,
-        child: Chunk,
+        child: Assembly,
         at: Frame | None = None,
         *,
         ldu: Vec3 = (0, 0, 0),
@@ -266,10 +266,10 @@ class Chunk:
         return lines
 
     def _save_mpd(self, target: Path) -> None:
-        ordered: list[Chunk] = []
+        ordered: list[Assembly] = []
         seen: set[str] = set()
 
-        def visit(chunk: Chunk) -> None:
+        def visit(chunk: Assembly) -> None:
             key = _submodel_name(chunk.name)
             if key in seen:
                 return
