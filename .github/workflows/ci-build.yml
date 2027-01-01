@@ -14,6 +14,21 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
+     
+      - name: Cache LDraw library
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.config/pyldraw3
+            ~/.cache/pyldraw3
+            ~/.local/share/pyldraw3
+          key: pyldraw3-library-v1
+
+      - name: Download LDraw parts library
+        run: uv run ldraw download --yes
+
+      - name: Generate LDraw library modules
+        run: uv run ldraw generate --yes
 
       - name: Check build 
         run: uv run final_assembly.py
